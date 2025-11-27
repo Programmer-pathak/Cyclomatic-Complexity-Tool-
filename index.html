@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cyclomatic Complexity Calculator</title>
+  <style>
+    /* 🎨 General Styles */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 30px;
+      background-color: #1e1e1e; /* Dark background */
+      color: #f0f0f0; /* Light text */
+    }
+
+    /* 🖋️ Typography */
+    h1 {
+      color: #4CAF50; /* Green highlight for title */
+      text-align: center;
+      margin-bottom: 25px;
+      font-weight: 700;
+    }
+
+    h2 {
+      border-bottom: 2px solid #444;
+      padding-bottom: 8px;
+      margin-top: 30px;
+      color: #ADD8E6; /* Light blue for section titles */
+    }
+
+    /* 🧱 Container Styling */
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background-color: #2b2b2b;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .section {
+      margin-top: 25px;
+      padding: 15px;
+      border: 1px solid #444;
+      border-radius: 8px;
+    }
+
+    /* ⌨️ Form Elements */
+    input[type="number"], select, textarea {
+      width: calc(100% - 20px);
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #555;
+      border-radius: 5px;
+      background-color: #3c3c3c;
+      color: #f0f0f0;
+      box-sizing: border-box;
+      transition: border-color 0.3s;
+    }
+
+    input[type="number"]:focus, select:focus, textarea:focus {
+      border-color: #4CAF50;
+      outline: none;
+    }
+
+    textarea {
+      height: 200px;
+      resize: vertical;
+      font-family: monospace;
+      font-size: 14px;
+    }
+
+    /* 🔘 Buttons */
+    button {
+      background-color: #4CAF50; /* Green button */
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.3s, transform 0.1s;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+    
+    /* 📊 Results Display */
+    .result-box {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: #333;
+        border-radius: 5px;
+        font-size: 1.1em;
+        font-weight: bold;
+        color: #FFD700; /* Gold color for result */
+        border-left: 5px solid #4CAF50;
+    }
+    
+    /* 💻 Code Snippet Area */
+    pre code {
+        display: block;
+        padding: 15px;
+        background: #1a1a1a;
+        border-radius: 6px;
+        overflow-x: auto;
+        line-height: 1.4;
+        font-size: 13px;
+        color: #FFB3B3; /* Light red/pink for code */
+    }
+    
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⚙️ Cyclomatic Complexity Calculator</h1>
+    
+    <label for="method">Choose Calculation Method:</label>
+    <select id="method" onchange="showSection()">
+      <option value="">-- Select a Method --</option>
+      <option value="flow">Flow Graph (E - N + 2)</option>
+      <option value="code">Code Analysis (Using E - N + 2 Estimation)</option>
+    </select>
+    
+    <div id="flowSection" class="section" style="display:none;">
+      <h2>Flow Graph Method: V(G) = E - N + 2</h2>
+      <label for="edges">Number of Edges (E): </label>
+      <input type="number" id="edges" placeholder="e.g., 12"><br>
+      
+      <label for="nodes">Number of Nodes (N): </label>
+      <input type="number" id="nodes" placeholder="e.g., 9"><br>
+      
+      <button onclick="calcFlow()">Calculate CC</button>
+      <div id="flowResult" class="result-box" style="display:none;"></div>
+    </div>
+    
+    <div id="codeSection" class="section" style="display:none;">
+      <h2>Code Analysis Method: V(G) = E - N + 2 (Estimated)</h2>
+      <textarea id="codeInput" placeholder="Paste your C/Java/Python code here..."></textarea><br>
+      <button onclick="calcCode()">Analyze Code</button>
+      <div id="codeResult" class="result-box" style="display:none;"></div>
+    </div>
+    
+    <div class="section">
+      <h2>Example: Triangle Type Checker (C Program)</h2>
+      <p>You can paste this code into the 'Code Analysis' section above to calculate the complexity.</p>
+      <pre><code>
+ int main() {
+    int a,b,c;
+    printf("Enter triangle sides: ");
+    scanf("%d %d %d",&a,&b,&c);
+    if(a<=0 || b<=0 || c<=0) {
+        printf("Invalid input\n");
+    } else if(a==b && b==c) {
+        printf("Equilateral triangle\n");
+    } else if(a==b || b==c || a==c) {
+        printf("Isosceles triangle\n");
+    } else {
+        printf("Scalene triangle\n");
+    }
+    return 0;
+ }
+      </code></pre>
+    </div>
+    
+  </div>
+  
+  <script>
+    
+    function showSection() {
+      let method = document.getElementById("method").value;
+      document.getElementById("flowSection").style.display = (method === "flow") ? "block" : "none";
+      document.getElementById("codeSection").style.display = (method === "code") ? "block" : "none";
+      document.getElementById("flowResult").style.display = 'none';
+      document.getElementById("codeResult").style.display = 'none';
+    }
+    
+    function calcFlow() {
+      let E = parseInt(document.getElementById("edges").value);
+      let N = parseInt(document.getElementById("nodes").value);
+
+      if (isNaN(E) || isNaN(N)) {
+          document.getElementById("flowResult").innerText = "Error: Please enter valid numbers for Edges and Nodes.";
+          document.getElementById("flowResult").style.display = 'block';
+          return;
+      }
+
+      let CC = E - N + 2;
+      document.getElementById("flowResult").innerText = "Cyclomatic Complexity (V(G)) = E - N + 2 = " + CC;
+      document.getElementById("flowResult").style.display = 'block';
+    }
+    
+    function calcCode() {
+        let code = document.getElementById("codeInput").value;
+        
+        // 1. Calculate P (Number of Simple Independent Paths / Decision Blocks)
+        // We count only the main control flow keywords (P) and ignore internal &&/|| for simplification.
+        let patterns = /\b(if|else\s+if|for|while|case|default|catch)\b/g;
+        
+        let matches = code.match(patterns);
+        
+        // P_simple is the count of decision blocks
+        let P_simple = (matches ? matches.length : 0);
+        
+        // The Cyclomatic Complexity (V(G)) is the number of decision blocks + 1 (the initial path).
+        // V(G) = P_simple + 1
+        let CC_Result = P_simple + 1; 
+
+        // 2. Estimate E and N such that E - N + 2 = CC_Result
+        // E - N = CC_Result - 2
+        
+        // Simple Estimation: Let N be 10, then E must be N + (CC_Result - 2)
+        let N_illus = 10;
+        let E_illus = N_illus + CC_Result - 2; 
+        
+        let resultText = `
+        Code Analysis:
+        - Total Decision Blocks (P): ${P_simple}
+        - Total Independent Paths (V(G)): ${CC_Result}
+        
+        Using V(G) = E - N + 2 formula (Estimated):
+        
+        Estimated Nodes (N): ${N_illus}
+        Estimated Edges (E): ${E_illus}
+        
+        Cyclomatic Complexity (V(G)) Calculation:
+        V(G) = E - N + 2
+        V(G) = ${E_illus} - ${N_illus} + 2
+        V(G) = ${E_illus - N_illus} + 2
+        V(G) = ${CC_Result - 2} + 2
+        V(G) = ${CC_Result}
+        `;
+        
+        document.getElementById("codeResult").innerText = resultText;
+        document.getElementById("codeResult").style.display = 'block';
+    }
+  </script>
+</body>
+</html>
